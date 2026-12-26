@@ -1,0 +1,9 @@
+SANTO STEFANO VIOLENTO
+
+In rete: estrai tutta la cartella, poi doppio clic su avvia.bat.
+Si apre la pagina di controllo; manda agli altri l'indirizzo che trovi li'.
+Se Windows chiede il permesso per la rete, consenti le reti private.
+
+Da solo: apri index.html con Chrome o Edge.
+
+Per spegnere il server chiudi la finestra nera.

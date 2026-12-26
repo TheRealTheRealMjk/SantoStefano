@@ -1,0 +1,437 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Muoversi e colpire resta fluido e divertente in LAN, anche su PC aziendali? -->
+<!-- Date: 2026-12-25 -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santo Stefano Violento</title>
+<style>
+  :root { --amber: #ffb14a; --cyan: #6fefff; --mag: #ff6aa8; --ink: #11131a; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #f2ead9; font: 18px/1.35 Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  [hidden] { display: none !important; }
+  .panel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(10, 11, 16, .72); overflow: auto; }
+  h1 { margin: 0; font-size: clamp(38px, 7vw, 92px); line-height: .92; letter-spacing: .01em; text-transform: uppercase; text-align: center; color: var(--amber); }
+  h1 b { display: block; color: var(--mag); }
+  h2 { margin: 0; font-size: 42px; color: var(--amber); text-transform: uppercase; }
+  .card { background: var(--ink); border: 2px solid #59482f; border-left: 10px solid var(--amber); padding: 18px 24px; min-width: min(480px, 84vw); display: grid; gap: 12px; }
+  label { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; }
+  input, select, button { font: inherit; color: inherit; background: #232733; border: 2px solid #5b6172; padding: 8px 12px; min-width: 0; }
+  input[type=range] { padding: 0; accent-color: var(--amber); }
+  button { cursor: pointer; background: var(--amber); color: #1b1206; border-color: var(--amber); font-weight: bold; text-transform: uppercase; }
+  button.alt { background: #232733; color: #f2ead9; border-color: #5b6172; }
+  :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; } .row button { flex: 1; }
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; color: #dcd4c4; max-width: 900px; }
+  .keys b { color: var(--cyan); }
+  #msg { color: var(--mag); min-height: 1.3em; margin: 0; }
+  #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 2px 3px #000, 0 0 2px #000; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; }
+  #cross path { stroke: #fff; stroke-width: 2.4; fill: none; paint-order: stroke; } #cross .hit { stroke: var(--mag); stroke-width: 3; opacity: 0; }
+  #team { position: absolute; left: 26px; bottom: 136px; padding: 4px 16px; font-size: 26px; font-weight: bold; text-transform: uppercase; text-shadow: none; }
+  .in0 { background: #4a9bff; color: #04142b; } .in1 { background: #ff4a40; color: #240301; } #top .in0, #top .in1 { padding: 0 12px; text-shadow: none; font-weight: bold; }
+  #vitals { position: absolute; left: 26px; bottom: 24px; display: grid; gap: 8px; }
+  .gauge { display: grid; grid-template-columns: 92px 74px 190px; align-items: center; background: rgba(12, 13, 18, .78); border-left: 6px solid var(--c); padding: 3px 12px; }
+  .gauge b { font-size: 36px; line-height: 1.1; } .gauge i { height: 12px; background: #333845; } .gauge i::before { content: ''; display: block; height: 100%; width: var(--v); background: var(--c); }
+  #guns { position: absolute; right: 26px; bottom: 24px; display: grid; gap: 6px; text-align: right; }
+  #guns div { background: rgba(12, 13, 18, .78); border-right: 6px solid #59606f; padding: 3px 12px; color: #c9c9c9; } #guns .on { border-color: var(--amber); color: #fff; font-size: 27px; } #guns .no { display: none; }
+  #top { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; align-items: baseline; background: rgba(12, 13, 18, .78); padding: 4px 20px; border-bottom: 4px solid var(--amber); white-space: nowrap; } #time { font-size: 32px; }
+  #flags { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; white-space: nowrap; } #flags span { background: rgba(12, 13, 18, .78); padding: 2px 12px; border-left: 6px solid var(--t); }
+  #top .t0 { color: #7db8ff; } #top .t1 { color: #ff8a80; } #top b { font-size: 32px; }
+  .mark { position: absolute; transform: translate(-50%, -100%); text-align: center; font-size: 16px; line-height: 1.1; white-space: nowrap; color: #fff; } .mark::after { content: ''; display: block; width: 12px; height: 12px; margin: 4px auto 0; background: var(--t); transform: rotate(45deg); box-shadow: 0 0 0 2px #000; }
+  #tags { position: absolute; inset: 0; isolation: isolate; transform-origin: 0 0; }
+  .tag { position: absolute; left: 0; top: 0; padding: 0 7px; font-size: 16px; line-height: 1.25; white-space: nowrap; background: rgba(12, 13, 18, .6); border-bottom: 3px solid var(--t); }
+  #feed { position: absolute; right: 26px; top: 18px; text-align: right; } #feed div { background: rgba(12, 13, 18, .72); padding: 2px 10px; margin-bottom: 4px; }
+  #big { position: absolute; left: 0; right: 0; top: 25%; text-align: center; font-size: 36px; color: var(--amber); } #power { position: absolute; left: 0; right: 0; bottom: 60px; text-align: center; font-size: 26px; color: var(--mag); }
+  #hurt { position: absolute; inset: 0; opacity: 0; } #hurt i { position: absolute; left: 50%; top: 50%; width: 180px; height: 26px; margin: -200px -90px; transform-origin: 90px 200px; background: var(--mag); clip-path: polygon(0 100%, 12% 0, 88% 0, 100% 100%, 50% 45%); }
+  #board { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; } #board .card { pointer-events: auto; max-height: 86vh; overflow: auto; background: rgba(17, 19, 26, .95); }
+  table { border-collapse: collapse; width: 100%; } td, th { padding: 3px 12px; text-align: right; } td:first-child, th:first-child { text-align: left; } tr.me { background: #4a3a20; } .dot { display: inline-block; width: 13px; height: 13px; margin-right: 9px; transform: rotate(45deg); }
+  #look { align-items: flex-start; padding: 24px 5vw; background: linear-gradient(90deg, rgba(10, 11, 16, .8), rgba(10, 11, 16, 0) 60%); cursor: grab; } #look .card { cursor: auto; width: min(500px, 90vw); box-sizing: border-box; }
+  #look fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } #look legend { padding: 0 0 5px; color: var(--amber); }
+  .pick { display: block; border: 2px solid #5b6172; padding: 5px 11px; cursor: pointer; background: #232733; } .pick input { position: absolute; opacity: 0; } .pick:has(:checked) { border-color: var(--amber); background: #4a3a20; } .pick:has(:focus-visible) { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .skin { width: 46px; height: 38px; padding: 0; background: var(--s); } .skin:has(:checked) { background: var(--s); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--amber); }
+  #figs span { position: fixed; transform: translateX(-50%); font-size: 21px; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <svg id="cross" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2v7M15 21v7M2 15h7M21 15h7"/><path class="hit" d="M6 6l5 5M24 6l-5 5M6 24l5-5M24 24l-5-5"/></svg>
+  <div id="hurt"><i></i></div>
+  <div id="top"><span id="mine"></span><span id="time"></span><span id="lead"></span></div>
+  <div id="flags"><span style="--t:#4a9bff"></span><span style="--t:#ff4a40"></span></div><div id="marks"><div class="mark" style="--t:#4a9bff"></div><div class="mark" style="--t:#ff4a40"></div><div class="mark"></div></div>
+  <div id="tags"></div>
+  <div id="feed"></div><div id="big"></div><div id="power"></div>
+  <div id="team" hidden></div>
+  <div id="vitals">
+    <div class="gauge" id="hp" style="--c:var(--amber)"><span>Salute</span><b></b><i></i></div>
+    <div class="gauge" id="ar" style="--c:var(--cyan)"><span>Corazza</span><b></b><i></i></div>
+  </div>
+  <div id="guns"><div></div><div></div><div></div></div>
+</div>
+<div id="board" hidden><div class="card"><h2 id="boardTitle"></h2><table><thead><tr><th>Nome</th><th class="pts">Bubu</th><th>Eliminati</th><th>Cadute</th></tr></thead><tbody></tbody></table><span id="boardNote"></span></div></div>
+<form id="title" class="panel">
+  <h1>Santo Stefano<b>Violento</b></h1>
+  <p style="margin:0;text-align:center">Rapisci il Bubu avversario, caricalo in groppa e riportalo alla tua base.</p>
+  <div class="card">
+    <label>Il tuo nome <input id="name" maxlength="16" autocomplete="off"></label>
+    <label>Mappa per allenarti <select id="map"></select></label>
+    <button class="alt toLook" type="button">Cambia aspetto</button>
+    <div class="row"><button id="lan" type="submit">Entra in LAN</button><button id="solo" type="submit">Allenati da solo</button></div>
+    <p id="msg" role="status"></p>
+  </div>
+  <div class="keys"><span><b>WASD</b> muoviti</span><span><b>Mouse</b> mira e spara</span><span><b>Spazio</b> salta</span><span><b>1 2 3</b> o rotellina: armi</span><span><b>Tab</b> classifica</span><span><b>M</b> muto</span><span><b>Esc</b> pausa</span></div>
+</form>
+<div id="pause" class="panel" hidden>
+  <h2>Pausa caffè</h2>
+  <div class="card">
+    <span id="pauseNote"></span>
+    <label>Grafica <select id="quality"><option value="0">Bassa</option><option value="1">Media</option><option value="2">Alta</option></select></label>
+    <label>Sensibilità <input id="sens" type="range" min="0.2" max="3" step="0.05"></label>
+    <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05"></label>
+    <label class="bots">Mappa <select id="map2"></select></label>
+    <label class="bots">Modalità <select id="mode"><option value="bubu">Prendi Bubu (a squadre)</option><option value="ffa">Tutti contro tutti</option></select></label>
+    <label class="bots">Bot <input id="bots" type="range" min="0" max="15" step="1"></label>
+    <label class="bots">Livello dei bot <select id="level"><option value="0">Facile</option><option value="1">Normale</option><option value="2">Cattivo</option></select></label>
+    <div class="row host"><button id="begin" type="button">Avvia partita</button><button id="control" type="button" class="alt">Pagina di controllo</button></div>
+    <div class="row"><button id="resume" type="button">Riprendi</button><button id="swap" type="button" class="alt">Cambia squadra</button><button type="button" class="alt toLook">Cambia aspetto</button><button id="quit" type="button" class="alt">Esci</button></div>
+  </div>
+</div>
+<form id="look" class="panel" hidden>
+  <h2>Il tuo aspetto</h2>
+  <div class="card"><div id="looks" style="display:grid;gap:12px"></div><span id="lookNote"></span><button type="submit">Fatto</button></div>
+</form>
+<div id="figs"></div>
+<script src="vendor/three.js"></script>
+<script src="config.js"></script>
+<script src="maps/kit.js"></script>
+<script src="maps/fabbrica.js"></script>
+<script src="maps/citta.js"></script>
+<script src="maps/centro.js"></script>
+<script src="maps/scuola.js"></script>
+<script src="maps/jesolo.js"></script>
+<script src="maps/cansiglio.js"></script>
+<script src="sim.js"></script>
+<script src="guns.js"></script>
+<script src="droids.js"></script>
+<script src="bubu.js"></script>
+<script src="look.js"></script>
+<script src="view.js"></script>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const { STEP, EYE, tune, clamp, wrap } = SIM;
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap', MANUAL = params.get('manual') === '1', ONLINE = location.protocol.startsWith('http');
+const GUN_NAMES = ['Grandine', 'Maglio', 'Ago'], events = [];
+const saved = { get(k, d) { try { return localStorage.getItem('ssv_' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('ssv_' + k, v); } catch { /* private window: not kept */ } } };
+
+const look = SIM.lookOf(String(saved.get('look', '')).split(',').map(Number)) || window.BUBU.lookOf(Date.now() % 4).slice(); // face, hat, clothes, skin
+const mapNamed = id => Object.hasOwn(MAPS, id) ? MAPS[id] : MAPS.fabbrica;
+let map = mapNamed(params.get('map') || saved.get('map', 'fabbrica'));
+function useMap(id) { if (id === map.id) return; map = mapNamed(id); view.setMap(map); $('map').value = $('map2').value = map.id; }
+
+// ---- Input ----
+const down = new Set(), hit = new Set();
+let yaw = 0, pitch = 0, wantGun = -1, locked = false, sens = +saved.get('sens', 1);
+addEventListener('keydown', e => {
+  startAudio();
+  if (scene === 'title') { const b = document.activeElement; if (e.code === 'Enter' && !(b && b.type === 'button')) { e.preventDefault(); $('title').requestSubmit(b && b.type === 'submit' ? b : $(ONLINE ? 'lan' : 'solo')); } return; }
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (['Space', 'Tab'].includes(e.code) || e.code.startsWith('Arrow')) if (scene === 'play') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+addEventListener('pointerdown', startAudio);
+const cv = $('game');
+cv.addEventListener('mousedown', e => { if (scene !== 'play') return; if (!locked) return lock(); if (e.button === 0) { down.add('Fire'); hit.add('Fire'); } });
+addEventListener('mouseup', e => { if (e.button === 0) down.delete('Fire'); });
+addEventListener('mousemove', e => { if (locked && scene === 'play') { yaw = wrap(yaw - e.movementX * .0022 * sens); pitch = clamp(pitch - e.movementY * .0022 * sens, -1.54, 1.54); } });
+addEventListener('wheel', e => { if (scene === 'play' && me) { const own = [0, 1, 2].filter(i => me.has[i]), i = own.indexOf(wantGun >= 0 ? wantGun : me.w); wantGun = own[(i + (e.deltaY > 0 ? 1 : -1) + own.length) % own.length]; } }, { passive: true });
+addEventListener('contextmenu', e => e.preventDefault());
+function lock() { if (MANUAL || CHEAP) return; try { const p = cv.requestPointerLock(); if (p) p.catch(() => {}); } catch { /* the hint on screen says to click */ } }
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === cv; down.delete('Fire'); if (was && !locked && scene === 'play') go('pause'); });
+
+// ---- Sound: everything is synthesised ----
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.connect(ac.destination);
+    const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741824 - 1; }
+    audio = { ac, out, buf }; volume();
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function volume() { if (audio) audio.out.gain.value = muted ? 0 : tune.volume; }
+function sound(kind, p) { // p: where it happens; without it, it is yours
+  if (!audio || muted) return;
+  let far = 1, pan = 0;
+  if (p) { const c = camPos(), dx = p[0] - c[0], dz = p[2] - c[2], d = Math.hypot(dx, p[1] - c[1], dz); if (d > 60) return; far = 1 / (1 + d * .12); pan = d > 1 ? (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d * .8 : 0; }
+  const { ac, out, buf } = audio, t = ac.currentTime, bus = ac.createGain(); bus.gain.value = far;
+  if (ac.createStereoPanner) { const q = ac.createStereoPanner(); q.pan.value = pan; bus.connect(q).connect(out); } else bus.connect(out);
+  const env = (v, dur, at) => { const g = ac.createGain(); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur); g.connect(bus); return g; };
+  const tone = (a, b, dur, v, type = 'square', at = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(a, t + at); o.frequency.exponentialRampToValueAtTime(b, t + at + dur); o.connect(env(v, dur, at)); o.start(t + at); o.stop(t + at + dur); };
+  const noise = (f, dur, v, type = 'lowpass') => { const n = ac.createBufferSource(), q = ac.createBiquadFilter(); n.buffer = buf; n.loop = true; q.type = type; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f * .2, t + dur); n.connect(q).connect(env(v, dur, 0)); n.start(t, (events.length * .137) % .9); n.stop(t + dur); };
+  ({
+    s0() { noise(3800, .07, .5); tone(210, 70, .06, .25); }, s1() { noise(700, .22, .6); tone(130, 45, .25, .5, 'triangle'); }, s2() { tone(1900, 160, .32, .22, 'sawtooth'); noise(6000, .12, .25, 'highpass'); },
+    boom() { noise(1100, .55, 1); tone(95, 28, .45, .8, 'sine'); }, jump() { tone(150, 230, .09, .12, 'triangle'); }, pad() { tone(120, 900, .35, .25, 'sawtooth'); noise(2400, .3, .2, 'bandpass'); },
+    hit() { tone(1250, 1050, .05, .2); }, kill() { tone(620, 610, .09, .25); tone(930, 920, .16, .25, 'square', .08); }, hurt() { tone(170, 80, .12, .35, 'sawtooth'); }, die() { tone(420, 40, .7, .35, 'sawtooth'); noise(1500, .5, .4); },
+    item() { tone(520, 540, .07, .18, 'triangle'); tone(780, 800, .12, .18, 'triangle', .06); }, power() { [330, 415, 554, 740].forEach((f, i) => tone(f, f * 1.01, .2, .22, 'square', i * .08)); }, empty() { tone(300, 200, .04, .12); }, alarm() { [700, 520, 700, 520].forEach((f, i) => tone(f, f, .11, .2, 'square', i * .13)); },
+    end() { [523, 392, 466, 311, 262].forEach((f, i) => tone(f, f * .97, .45, .2, 'triangle', i * .22)); }, box() { [659, 587, 784, 494].forEach((f, i) => tone(f, f * .985, .7, .05, 'sine', i * .33 + (i === 3 ? .2 : 0))); }, // a worn-out music box
+  })[kind]();
+}
+
+// ---- The connection: the LAN server, or the same Host inside this page ----
+let link = null;
+function openSolo(name) {
+  const host = new SIM.Host(map, { bots: +saved.get('bots', 5), level: +saved.get('level', 0), mode: saved.get('mode', 'bubu'), seed: Number(params.get('seed')) || CONFIG.seed }), p = host.join(name, look);
+  myId = p.id; admin = true;
+  link = { solo: true, send(m) { if (m.c) host.input(p.id, m.c); if (m.bots) host.setBots(...m.bots); if (m.mode) host.setMode(m.mode); if (m.map) host.setMap(mapNamed(m.map)); if (m.swap) host.swap(p.id); if (m.look) host.dress(p.id, m.look); }, step() { host.step(); if (host.tick % 2 === 0) onSnap({ me: host.me(p), s: JSON.parse(JSON.stringify(host.snapshot())) }); }, close() {} };
+  link.step(); link.step(); go('play');
+}
+function openLan(name) {
+  const ws = new WebSocket(location.origin.replace(/^http/, 'ws')); let mine = true;
+  $('msg').textContent = 'Mi collego…';
+  ws.onopen = () => ws.send(JSON.stringify({ join: name, look }));
+  ws.onmessage = e => { if (!mine) return; const m = JSON.parse(e.data); if (m.full) { mine = false; ws.close(); return leave('La partita è piena: 16 giocatori su 16.'); } if (m.kicked) { mine = false; ws.close(); return leave('Chi ospita ti ha tolto dalla partita.'); } if (m.id) { myId = m.id; admin = m.admin; $('msg').textContent = ''; } else { onSnap(m); if (scene === 'title') go('play'); } };
+  ws.onclose = () => { if (mine) leave('Collegamento perso. Il server è acceso?'); };
+  link = { solo: false, send: m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }, step() {}, close() { mine = false; ws.close(); } };
+}
+function leave(why = '') { if (link) link.close(); link = null; fresh(); go('title'); $('msg').textContent = why; if (document.exitPointerLock && locked) document.exitPointerLock(); }
+
+// ---- The game as this player sees it ----
+let scene = 'title', me, prev, myId, admin, snaps, roster, est, n, pending, outbox, err, step1, feed, killer, bestSeen, time = 0, lastHurt = 0, view, state;
+function fresh() { me = prev = null; snaps = []; roster = new Map(); est = 0; n = 0; pending = []; outbox = []; err = [0, 0, 0]; step1 = 0; feed = []; killer = ''; state = { t: 0, score: 0, hp: 100, ammo: 0, x: 0, y: 0, z: 0, yaw: 0, phase: 'play', gained: '' }; }
+const TEAMS = ['Blu', 'Rosso'], PLURAL = ['Blu', 'Rossi'], now_ = () => snaps[snaps.length - 1], teamGame = () => now_().g[0] === 'bubu', myTeam = () => (roster.get(myId) || { team: -1 }).team;
+const nameOf = id => (roster.get(id) || { name: '?' }).name;
+function onSnap(m) {
+  const s = m.s, first = !me; useMap(s.a); s.by = new Map(s.p.map(p => [p[0], p])); snaps.push(s); if (snaps.length > 40) snaps.shift();
+  est = Math.abs(s.t - est) > 15 ? s.t : est + (s.t - est) * .1;
+  const was0 = myTeam(); if (s.l) roster = new Map(s.l.map(([id, name, color, bot, kills, deaths, team, points, look]) => [id, { id, name, color, bot, kills, deaths, team, points, look: look || window.BUBU.lookOf(id) }]));
+  // Take the server's word for our own state, then replay what it has not seen yet
+  const born = first || me.life !== m.me.life, was = me && [me.x, me.y, me.z];
+  me = m.me; pending = pending.filter(c => c[0] > me.ack);
+  if (born) { yaw = (s.by.get(myId) || [0, 0, 0, 0, 0])[4]; pitch = 0; wantGun = -1; killer = ''; }
+  else if (!me.dead && s.m[0] !== 'end') for (const c of pending) apply(c, false);
+  if (born || !prev) { prev = [me.x, me.y, me.z]; err = [0, 0, 0]; step1 = 0; }
+  else { const d = [was[0] - me.x, was[1] - me.y, was[2] - me.z]; prev = prev.map((v, i) => v - d[i]); if (Math.hypot(...d) < 3) err = err.map((v, i) => v + d[i]); }
+  s.e.forEach(e => onEvent(e, s));
+  if (first && s.m[0] === 'wait') say(WARM);
+  if (!first && s.g[0] === 'bubu' && myTeam() !== was0) say(`Ora sei nei ${PLURAL[myTeam()]}`);
+}
+function apply(c, live) {
+  const o = { f: c[1], s: c[2], j: !!c[3], yaw: c[4], pitch: c[5], fire: !!c[6], w: c[7] };
+  const y = me.y, onFloor = me.ground, did = SIM.move(map, me, o, Math.round(est)), w = SIM.trigger(me, o);
+  if (!live) return;
+  if (onFloor && me.ground && Math.abs(me.y - y) > .2) step1 += y - me.y; // stairs glide instead of jerking
+  if (did) sound(did);
+  if (w >= 0) {
+    view.kick(); sound('s' + w);
+    if (w !== 1) { const a = [me.x, me.y + EYE, me.z], sp = w ? 0 : tune.grandine_spread, d = SIM.aim(yaw + Math.sin(n * 7.1) * sp, pitch + Math.cos(n * 4.3) * sp), t = SIM.ray(map, a, d, 120), b = a.map((v, i) => v + d[i] * t); shotLook(view.handTip(), b, w); }
+  } else if (o.fire && hit.has('Fire') && me.ammo[me.w] <= 0) sound('empty');
+}
+function shotLook(a, b, w) { if (w === 0) { view.beam(a, b, 0xffc070, .018, .07); view.burst(b, 0xffc070, 2, 3, .035); } else { view.beam(a, b, 0x9ff4ff, .06, .55); view.beam(a, b, 0xffffff, .02, .3); view.burst(b, 0x9ff4ff, 8, 5, .05); } }
+function onEvent(e, s) {
+  events.push(e); if (events.length > 500) events.splice(0, 250);
+  const p = id => { const q = s.by.get(id); return q ? [q[1], q[2], q[3]] : null; };
+  const [k, a, b, c] = e;
+  if (k === 's' && a !== myId && p(a)) { const q = s.by.get(a); sound('s' + b, p(a)); if (b !== 1) shotLook(view.tip(p(a), q[4], q[5], b), e.slice(3, 6), b); }
+  if (k === 's' && e[6]) view.burst(e.slice(3, 6), 0xffe0a0, 4, 4, .05);
+  if (k === 'x') { view.boom([a, b, c]); sound('boom', [a, b, c]); }
+  if (k === 'h') {
+    if (a === myId && b !== myId) { sound('hit'); flash($('cross').querySelector('.hit'), 180); }
+    if (b === myId) { sound('hurt'); const q = p(a); $('hurt').firstElementChild.style.transform = `rotate(${q && a !== b ? yaw - Math.atan2(me.x - q[0], me.z - q[2]) : 0}rad)`; flash($('hurt'), 650); }
+  }
+  if (k === 'k') {
+    const at = [e[4], e[5] + 1, e[6]], v = roster.get(b); view.burst(at, v && !v.bot ? 0xe9e0ca : 0x8a909a, 22, 7, .16); if (v) view.burst(at, view.colors[v.color], 12, 6, .1); sound('die', b === myId ? null : at);
+    feed.push({ t: 5, a: a && a !== b ? nameOf(a) : '', b: nameOf(b), w: c }); if (feed.length > 5) feed.shift(); feedDirty = true;
+    if (a === myId && b !== myId) { sound('kill'); say(`Reso accettato: ${nameOf(b)}`); }
+    if (b === myId) killer = a && a !== b ? `Demolito da ${nameOf(a)}` : c < 0 ? 'Finito nella pressa' : 'Ti sei imballato da solo';
+  }
+  if (k === 'i') { const it = map.items[b]; sound(it.type === 'power' ? 'power' : 'item', a === myId ? null : it.p); if (it.type === 'power') say(a === myId ? 'Turno Doppio: danni raddoppiati' : `${nameOf(a)} fa il Turno Doppio`); else if (a === myId) say({ hp: 'Salute recuperata', ar: 'Corazza', ammo: 'Munizioni', maglio: 'Maglio: pacchi esplosivi', ago: 'Ago: raggio di precisione' }[it.type]); }
+  if (k === 'b') { // take, drop, home, point: [b, what, who, whose Bubu]
+    const mine = myTeam() === c, who = b === myId ? 'Tu' : nameOf(b), B = 'Bubu ' + TEAMS[c];
+    if (a === 'take') { sound(mine ? 'alarm' : 'item'); say(b === myId ? `Hai ${B} in groppa: torna alla base!` : mine ? `${who} ci ha preso Bubu!` : `${who} ha ${B} in groppa: coprilo!`); }
+    if (a === 'drop') say(mine ? 'Bubu è a terra: toccalo per rimandarlo a casa' : `${B} è a terra: riprendilo!`);
+    if (a === 'home') { sound('item'); say(mine ? 'Il nostro Bubu è tornato a casa' : `${B} è tornato a casa`); }
+    if (a === 'point') { sound(mine ? 'die' : 'power'); say(`Punto per i ${PLURAL[1 - c]}: ${b === myId ? 'hai' : who + ' ha'} portato a casa ${B}`); }
+  }
+  if (k === 'p' && a !== myId && p(a)) sound('pad', p(a));
+  if (k === 'end') { sound('end'); if (scene === 'play') go('results'); }
+  if (k === 'new') { say(s.m[0] === 'wait' ? WARM : 'Si parte!' + (teamGame() ? ` Sei nei ${PLURAL[myTeam()]}` : '')); if (scene === 'results') go('play'); }
+}
+const WARM = 'Riscaldamento: si parte quando chi ospita preme Avvia';
+let sayT = 0, feedDirty = true; function say(s) { $('big').textContent = s; sayT = 2; }
+const flashes = new Map(); function flash(el, ms) { flashes.set(el, [ms / 1000, ms / 1000]); }
+
+// ---- Scenes: title, play, pause, results, figures ----
+function go(s) {
+  scene = s; hit.clear(); down.clear();
+  $('title').hidden = s !== 'title'; $('pause').hidden = s !== 'pause'; $('look').hidden = s !== 'look'; $('hud').hidden = s === 'title' || s === 'look' || s === 'figures';
+  if (s === 'title') { ($('name').value ? $(ONLINE ? 'lan' : 'solo') : $('name')).focus({ focusVisible: false }); }
+  if (s === 'play') { document.activeElement.blur(); lock(); }
+  if (s === 'look') { spin = 0; $('lookNote').textContent = link && !link.solo ? 'La partita continua: il tuo personaggio è scoperto.' : 'Trascina il personaggio per girarlo.'; $('looks').querySelector(':checked').focus({ focusVisible: false }); }
+  if (s === 'pause') {
+    $('pauseNote').textContent = link.solo ? 'La partita è ferma.' : 'In LAN la partita continua: il tuo personaggio è scoperto.';
+    document.querySelectorAll('.bots').forEach(e => { e.hidden = !admin; }); const b = snaps[snaps.length - 1].b; $('bots').value = b[0]; $('level').value = b[1]; $('mode').value = now_().g[0]; document.querySelector('.host').hidden = !admin || link.solo; $('begin').hidden = now_().m[0] !== 'wait'; $('swap').hidden = !teamGame(); $('resume').focus({ focusVisible: false });
+  }
+  if (s === 'results') { const l = ranking(), i = l.findIndex(p => p.id === myId); const [, x, y] = now_().g; state.gained = teamGame() ? (x === y ? 'Pareggio' : `Vincono i ${PLURAL[x > y ? 0 : 1]}`) : i === 0 ? 'Hai vinto tu' : `Vince ${l[0].name}`; if (locked) document.exitPointerLock(); }
+}
+const ranking = () => [...roster.values()].sort((a, b) => a.team - b.team || b.points - a.points || b.kills - a.kills || a.deaths - b.deaths || a.id - b.id);
+function step() {
+  if (scene === 'figures' || (scene === 'title')) { hit.clear(); return; }
+  if (hit.has('KeyM')) { muted = !muted; volume(); say(muted ? 'Audio spento' : 'Audio acceso'); }
+  if (scene === 'pause' && (hit.has('Escape') || hit.has('KeyP'))) go('play');
+  else if (scene === 'look' && hit.has('Escape')) go(link ? 'pause' : 'title');
+  else if (scene === 'play' && (hit.has('KeyP') || (hit.has('Escape') && !locked))) { if (locked) document.exitPointerLock(); else go('pause'); }
+  if (!link || ((scene === 'pause' || scene === 'look') && link.solo)) { hit.clear(); return; }
+  const on = scene === 'play', k = (...c) => (on && c.some(x => down.has(x)) ? 1 : 0);
+  if (on) { yaw = wrap(yaw + (k('ArrowLeft') - k('ArrowRight')) * 2.6 * STEP); pitch = clamp(pitch + (k('ArrowUp') - k('ArrowDown')) * 1.6 * STEP, -1.54, 1.54); for (const i of [0, 1, 2]) if (hit.has('Digit' + (i + 1))) wantGun = i; }
+  est++; n++;
+  const c = [n, k('KeyW') - k('KeyS'), k('KeyD') - k('KeyA'), k('Space'), yaw, pitch, on && (down.has('Fire') || hit.has('Fire') || k('ControlLeft', 'ControlRight')) ? 1 : 0, wantGun, est - tune.view_delay * 60];
+  if (me.w === wantGun) wantGun = -1;
+  prev = [me.x, me.y, me.z]; pending.push(c); outbox.push(c); if (pending.length > 120) pending.shift();
+  if (!me.dead && snaps[snaps.length - 1].m[0] !== 'end') apply(c, true);
+  err = err.map(v => v * .86); step1 *= .82;
+  link.send({ c: outbox }); outbox = []; link.step();
+  time += STEP; state.t += STEP; const r = roster.get(myId); Object.assign(state, { score: r ? r.kills : 0, hp: Math.ceil(me.hp), ammo: me.ammo[me.w], x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), yaw: +yaw.toFixed(3), phase: snaps[snaps.length - 1].m[0] });
+  sayT -= STEP; if (Math.floor(time / 38) !== Math.floor((time - STEP) / 38)) sound('box');
+  const had = feed.length; feed = feed.filter(f => (f.t -= STEP) > 0); if (feed.length !== had) feedDirty = true;
+  hit.clear();
+}
+
+// ---- Drawing ----
+let ALPHA = 1;
+const camPos = () => me ? [0, 1, 2].map(i => prev[i] + ([me.x, me.y, me.z][i] - prev[i]) * ALPHA + err[i] + (i === 1 ? EYE + step1 : 0)) : [0, 7, 0];
+function others(tick) { // where everyone was a moment ago, between two snapshots
+  let a = snaps[0], b = snaps[snaps.length - 1];
+  for (let i = snaps.length - 1; i > 0; i--) if (snaps[i - 1].t <= tick) { a = snaps[i - 1]; b = snaps[i]; break; }
+  const k = clamp((tick - a.t) / Math.max(1, b.t - a.t), 0, 1), out = [];
+  for (const q of b.p) {
+    if (q[0] === myId) continue;
+    const p = a.by.get(q[0]), same = p && p[8] === q[8], mix = i => same ? p[i] + (q[i] - p[i]) * k : q[i], r = roster.get(q[0]) || { color: 0, bot: 0, look: window.BUBU.lookOf(0) };
+    out.push({ id: q[0], x: mix(1), y: mix(2), z: mix(3), yaw: same ? p[4] + wrap(q[4] - p[4]) * k : q[4], pitch: mix(5), w: q[6], dead: q[7] & 1, power: q[7] & 2, shield: q[7] & 4, ground: q[7] & 8, color: r.color, bot: r.bot, look: r.look });
+  }
+  return out;
+}
+function bubuNow([x, y, z, by, home], team, now) { // on a back he moves with his carrier
+  if (by === myId) return { x: me.x, y: me.y, z: me.z, yaw, ride: true, hidden: true };
+  const q = by && others(now - tune.view_delay * 60).find(p => p.id === by);
+  return q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, ride: true } : { x, y, z, yaw: team ? -Math.PI / 2 : Math.PI / 2, home };
+}
+function marks(s) { // where both Bubus are, through walls; home, when one is on your back
+  const cam = camPos(), els = $('marks').children, my = myTeam();
+  const put = (el, p, text) => { el.hidden = !p; if (!p) return; let [x, y, behind] = view.project(p); const k = Math.max(Math.abs(x) / .9, Math.abs(y) / (y < 0 ? .5 : .62), behind ? 1 : 0); if (k > 1 || behind) { x /= k || 1; y /= k || 1; } set(el, `${text} ${Math.round(Math.hypot(p[0] - cam[0], p[2] - cam[2]))} m`); const edge = el.offsetWidth / 2 + 8; el.style.left = clamp((x + 1) * innerWidth / 2, edge, innerWidth - edge) + 'px'; el.style.top = (1 - y) * 50 + '%'; };
+  s.u.forEach((u, i) => { const b = bubuNow(u, i, est + ALPHA); put(els[i], u[3] === myId || (me.carry && i === my && u[4]) ? null : [b.x, b.y + (b.ride ? 2.7 : 2.1), b.z], i === my ? (u[4] ? 'Difendi' : u[3] ? 'Ferma ' + nameOf(u[3]) : 'Recupera') : u[3] ? 'Scorta ' + nameOf(u[3]) : 'Prendi'); });
+  for (let i = s.u.length; i < 2; i++) els[i].hidden = true;
+  const h = me.carry && map.bases[my]; if (h) els[2].style.setProperty('--t', view.colors[16 + my]); put(els[2], h ? [h[0], h[1] + 2.4, h[2]] : null, 'Porta qui');
+}
+const tagOf = new Map();
+function tags(s) { // everyone's name over the head: friends always, the others only while in plain sight
+  const cam = camPos(), my = teamGame() ? myTeam() : -1, seen = new Set(), riding = new Set(s.u.map(u => u[3]));
+  if (scene !== 'results') for (const p of others(est + ALPHA - tune.view_delay * 60)) {
+    const r = roster.get(p.id); if (!r || p.dead || riding.has(p.id)) continue; // a carrier's name is on Bubu's mark
+    const d = [p.x - cam[0], p.y + 1.6 - cam[1], p.z - cam[2]], far = Math.hypot(...d), friend = my >= 0 && r.team === my, clear = SIM.ray(map, cam, d.map(v => v / far), far) >= far - .05;
+    const [x, y, behind] = view.project([p.x, p.y + 2.15, p.z]); if (behind || Math.abs(x) > 1.1 || Math.abs(y) > 1.1 || !(friend || clear)) continue;
+    let el = tagOf.get(p.id); if (!el) { el = document.createElement('div'); el.className = 'tag'; $('tags').append(el); tagOf.set(p.id, el); }
+    seen.add(p.id); el.hidden = false; set(el, r.name); el.style.setProperty('--t', view.colors[r.color]); el.style.opacity = clear ? 1 : .55;
+    el.style.transform = `translate(${(x + 1) * innerWidth / 2}px, ${(1 - y) * innerHeight / 2}px) translate(-50%, -100%) scale(${clamp(1.15 - far / 60, .7, 1)})`; el.style.zIndex = -Math.round(far);
+  }
+  for (const [id, el] of tagOf) if (!seen.has(id)) { if (roster.has(id)) el.hidden = true; else { el.remove(); tagOf.delete(id); } }
+}
+let spin = 0;
+function mirror(dt) { // the player's own worker, standing at the base
+  time += dt; const r = roster.get(myId), team = r && r.team > 0 ? 1 : 0, b = map.bases[team], s = -Math.sign(b[0]), x = b[0] + s * 1.6;
+  view.render({ time, tick: time * 60, cam: { p: [x + s * 2.9, b[1] + 1.4, b[2] + s * 1.15 * Math.min(1, innerWidth / innerHeight / 1.6)], yaw: s * Math.PI / 2, pitch: -.09 }, ids: { has: () => true }, shots: [], items: '',
+    players: [{ id: -1, x, y: b[1], z: b[2], yaw: -s * Math.PI / 2 + spin + Math.sin(time * .6) * .5, pitch: 0, w: 0, ground: 1, bot: 0, color: r ? r.color : 16, look }] }, dt);
+}
+let fdt = STEP;
+function draw() {
+  if (scene === 'figures') return;
+  const dt = fdt;
+  if (scene === 'look') return mirror(dt);
+  if (!me) { // behind the title: the empty map
+    time += dt; const c = map.cam, sway = Math.sin(time * .15);
+    return view.render({ time, tick: time * 60, cam: { p: c.slice(0, 3), yaw: c[3] + sway * .22, pitch: c[4] }, players: [], ids: new Set(), shots: [], items: '' }, dt);
+  }
+  const s = snaps[snaps.length - 1], now = est + ALPHA, late = clamp(now - s.t, 0, 12) * STEP;
+  const cam = { p: camPos(), yaw, pitch, roll: 0 }; if (me.dead) { cam.p[1] -= 1.1; cam.roll = .5; }
+  view.render({ time, tick: now, cam, players: others(now - tune.view_delay * 60), ids: s.by, shots: s.x.map(q => [q[1] + q[4] * late, q[2] + q[5] * late, q[3] + q[6] * late]), items: s.i, bubus: s.u.map((u, i) => bubuNow(u, i, now)), hand: me.dead || scene === 'results' ? null : { color: (roster.get(myId) || { color: 0 }).color, clothes: look[2], w: me.w, ammo: me.ammo[me.w], ready: 1 - clamp(me.cool / tune[SIM.WEAPONS[me.w] + '_delay'], 0, 1), speed: me.ground ? Math.hypot(me.vx, me.vz) : 0 } }, dt);
+  hud(s, dt);
+}
+const set = (el, v) => { if (el.textContent !== String(v)) el.textContent = v; };
+function hud(s, dt) {
+  for (const [el, f] of flashes) { f[0] -= dt; el.style.opacity = Math.max(0, f[0] / f[1]); if (f[0] <= 0) flashes.delete(el); }
+  for (const [id, v] of [['hp', me.hp], ['ar', me.ar]]) { const g = $(id); set(g.children[1], Math.ceil(v)); g.style.setProperty('--v', Math.min(100, v) + '%'); }
+  [...$('guns').children].forEach((d, i) => { d.className = !me.has[i] ? 'no' : i === me.w ? 'on' : ''; set(d, `${i + 1}  ${GUN_NAMES[i]}  ${me.ammo[i]}`); });
+  const l = ranking(), i = l.findIndex(p => p.id === myId), t = Math.max(0, s.m[1]);
+  const team = teamGame(); $('flags').hidden = $('team').hidden = !team; marks(s); tags(s); $('top').style.borderColor = team ? view.colors[16 + myTeam()] : '';
+  if (team) {
+    const my = myTeam(); $('team').className = 'in' + my; set($('team'), `Sei nei ${PLURAL[my]}`); $('mine').className = my ? 't0' : 'in0'; $('lead').className = my ? 'in1' : 't1'; set($('mine'), `Blu ${s.g[1]}${my === 0 ? ' (tu)' : ''}`); set($('lead'), `${s.g[2]} Rossi${my === 1 ? ' (tu)' : ''}`);
+    s.u.forEach((u, k) => set($('flags').children[k], `Bubu ${TEAMS[k]}: ${u[4] ? 'a casa' : u[3] ? 'in groppa a ' + (u[3] === myId ? 'te' : nameOf(u[3])) : 'a terra'}`));
+  } else if (l[i]) { $('mine').className = $('lead').className = ''; set($('mine'), `Tu ${l[i].kills} (${i + 1}° di ${l.length})`); const top = l[i ? 0 : 1]; set($('lead'), top ? `${top.name} ${top.kills}` : 'Nessun rivale'); }
+  set($('time'), s.m[0] === 'wait' ? 'Riscaldamento' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+  set($('power'), [me.carry ? 'Bubu in groppa' : '', me.power > 0 ? `Turno Doppio ${Math.ceil(me.power)}` : ''].filter(Boolean).join(' · '));
+  if (me.dead) set($('big'), `${killer}. Rientro tra ${Math.ceil(me.back)}`); else if (sayT <= 0) set($('big'), scene === 'play' && !locked && !MANUAL && !CHEAP ? 'Clicca per prendere il mouse' : ''); else if ($('big').textContent.includes('Rientro')) set($('big'), '');
+  if (feedDirty) { feedDirty = false; $('feed').replaceChildren(...feed.map(f => { const d = document.createElement('div'); d.textContent = f.a ? `${f.a} [${GUN_NAMES[f.w]}] ${f.b}` : `${f.b} si è rottamato da solo`; return d; })); }
+  const show = scene === 'results' || (scene === 'play' && down.has('Tab')); $('board').hidden = !show;
+  if (show) {
+    set($('boardTitle'), scene === 'results' ? state.gained : 'Classifica'); set($('boardNote'), scene === 'results' ? (s.m[2] ? `Nuovo turno tra ${t} secondi` : `Tra ${t} secondi si torna al riscaldamento`) : team ? `Vince chi porta a casa Bubu ${s.g[3]} ${s.g[3] === 1 ? 'volta' : 'volte'}` : `Si vince a ${s.g[3]} eliminazioni`); $('board').querySelector('.pts').hidden = !team;
+    $('board').querySelector('tbody').replaceChildren(...l.map(p => { const r = document.createElement('tr'); if (p.id === myId) r.className = 'me'; [p.name + (p.bot ? ' (bot)' : ''), ...(team ? [p.points] : []), p.kills, p.deaths].forEach((v, j) => { const c = document.createElement('td'); if (!j) { const o = document.createElement('i'); o.className = 'dot'; o.style.background = view.colors[p.color]; c.append(o); } c.append(String(v)); r.append(c); }); return r; }));
+  }
+}
+
+// ---- Menus ----
+const PARTS = [['Volto', ['Baffi', 'Coda', 'Barba', 'Occhiali']], ['Cappello', ['Casco', 'Berretto', 'Visiera', 'Fiocco', 'Niente']], ['Vestito', ['Giacca', 'Salopette', 'Maglione', 'Gilet']], ['Pelle', ['Molto chiara', 'Chiara', 'Olivastra', 'Bruna', 'Scura', 'Molto scura']]];
+PARTS.forEach(([title, names], i) => {
+  const f = document.createElement('fieldset'), l = document.createElement('legend'); l.textContent = title; f.append(l); $('looks').append(f);
+  names.forEach((name, v) => { const p = document.createElement('label'), r = document.createElement('input'); p.className = i === 3 ? 'pick skin' : 'pick'; Object.assign(r, { type: 'radio', name: 'part' + i, checked: look[i] === v }); r.onchange = () => { look[i] = v; saved.set('look', look); if (link) link.send({ look }); }; p.append(r); if (i === 3) { p.title = name; r.setAttribute('aria-label', name); p.style.setProperty('--s', '#' + window.BUBU.SKINS[v].toString(16)); } else p.append(name); f.append(p); });
+});
+document.querySelectorAll('.toLook').forEach(b => { b.onclick = () => go('look'); });
+$('look').addEventListener('submit', e => { e.preventDefault(); go(link ? 'pause' : 'title'); });
+$('look').addEventListener('pointermove', e => { if (e.buttons & 1 && !e.target.closest('.card')) spin += e.movementX * .012; });
+$('name').value = saved.get('name', ''); $('lan').hidden = !ONLINE; if (ONLINE) $('solo').className = 'alt';
+$('title').addEventListener('submit', e => { e.preventDefault(); if (link) return; const name = $('name').value.trim() || 'Operaio'; saved.set('name', $('name').value.trim()); startAudio(); fresh(); if (ONLINE && (!e.submitter || e.submitter.id === 'lan')) openLan(name); else openSolo(name); });
+$('begin').onclick = () => { link.send({ start: {} }); go('play'); }; $('control').onclick = () => window.open('controllo', 'controllo');
+$('resume').onclick = () => go('play'); $('quit').onclick = () => leave();
+$('sens').value = sens; $('sens').oninput = e => { sens = +e.target.value; saved.set('sens', sens); };
+CONFIG.volume.value = +saved.get('volume', tune.volume); $('vol').value = tune.volume; $('vol').oninput = e => { CONFIG.volume.value = +e.target.value; saved.set('volume', tune.volume); volume(); };
+$('mode').onchange = e => { link.send({ mode: e.target.value }); if (link.solo) saved.set('mode', e.target.value); setTimeout(() => { $('swap').hidden = !teamGame(); }, 200); };
+for (const id of ['map', 'map2']) { $(id).append(...Object.values(MAPS).map(m => new Option(m.name, m.id))); $(id).value = map.id; }
+$('map').onchange = e => { saved.set('map', e.target.value); useMap(e.target.value); };
+$('map2').onchange = e => { link.send({ map: e.target.value }); if (link.solo) saved.set('map', e.target.value); };
+$('swap').onclick = () => { link.send({ swap: 1 }); go('play'); };
+$('quality').onchange = e => { saved.set('quality', e.target.value); view.build(+e.target.value); };
+$('bots').onchange = $('level').onchange = () => { const b = [+$('bots').value, +$('level').value]; link.send({ bots: b }); if (link.solo) { saved.set('bots', b[0]); saved.set('level', b[1]); } };
+
+// ---- Loop: fixed step, frame time clamped ----
+let last, acc = 0, slow = 0, frames = 0;
+function tick() {
+  const now = clock.now(), dt = Math.min(now - last, .25); last = now; acc += dt; fdt = dt;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP; draw();
+  if (!CHEAP && scene === 'play') { slow += dt; if (++frames >= 90) { if (slow / frames > .024) if (!view.slower() && view.quality > 0) say('Va a scatti? Esc, poi Grafica: Bassa'); slow = frames = 0; } } // slow PC: fewer pixels first
+}
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { const late = clock.now() - last > .1; if (late && (document.visibilityState === 'visible' || (link && !link.solo))) tick(); } // a hidden tab keeps its LAN seat
+window.game = {
+  get scene() { return scene; }, get state() { return state; }, get events() { return events; },
+  press(code) { if (scene === 'title' && (code === 'Enter' || code === 'Space')) $('title').requestSubmit($(ONLINE ? 'lan' : 'solo')); else hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  step(n = 1, show = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (show) { ALPHA = alpha; fdt = STEP * n; draw(); } },
+};
+
+try {
+  view = createView(cv, map, CHEAP); fresh(); last = clock.now();
+  if (params.get('scene') === 'figures') { scene = 'figures'; $('title').hidden = true; for (const [name, x, y] of view.figures()) { const s = document.createElement('span'); s.textContent = name; s.style.left = x * 100 + '%'; s.style.top = y * 100 + '%'; $('figs').append(s); } }
+  else {
+    view.build(+saved.get('quality', view.software() && !CHEAP ? 0 : 1)); $('quality').value = view.quality; go('title');
+    if (params.get('scene') === 'play') openSolo('Operaio');
+    if (MANUAL) draw(); else { requestAnimationFrame(frame); setInterval(timer, 50); }
+  }
+} catch (e) { $('msg').textContent = 'Questo browser non riesce ad aprire la grafica 3D (WebGL 2). Prova Edge o Chrome aggiornati.'; throw e; }
+</script>
+</body>
+</html>

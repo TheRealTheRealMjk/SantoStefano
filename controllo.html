@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- The host's control page: set up the match, start it, move the players. Works only on the hosting PC. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllo · Santo Stefano Violento</title>
+<style>
+  :root { --amber: #ffb14a; --cyan: #6fefff; --mag: #ff6aa8; --ink: #171a23; --line: #3a4050; --blue: #7db8ff; --red: #ff8a80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0d13; color: #f2ead9; font: 18px/1.4 Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; border-bottom: 4px solid var(--amber); padding-bottom: 16px; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.1; text-transform: uppercase; color: var(--amber); }
+  h2 { margin: 0; font-size: 22px; color: var(--amber); }
+  #now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; } #now b { font-size: 26px; }
+  .t0 { color: var(--blue); } .t1 { color: var(--red); }
+  section { background: var(--ink); border: 2px solid var(--line); padding: 20px; display: grid; gap: 16px; }
+  .col { display: grid; gap: 24px; }
+  .field { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: 12px; } .field:has([type=number], [type=checkbox]) { grid-template-columns: 1fr 92px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } legend { padding: 0 0 8px; }
+  .pick { display: block; border: 2px solid #5b6172; padding: 10px 12px; cursor: pointer; } .pick small { display: block; color: #c4bdaf; font-size: 15px; }
+  .pick input { position: absolute; opacity: 0; } .pick:has(:checked) { border-color: var(--amber); background: #3a2f1b; }
+  input, select, button { font: inherit; color: inherit; background: #232733; border: 2px solid #5b6172; padding: 8px 12px; min-width: 0; }
+  input[type=range] { padding: 0; accent-color: var(--amber); } input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--amber); justify-self: end; }
+  button { cursor: pointer; font-weight: bold; } button:disabled { opacity: .45; cursor: default; }
+  .go { background: var(--amber); border-color: var(--amber); color: #1b1206; font-size: 22px; padding: 14px; }
+  .sure { background: #7a1f45; border-color: var(--mag); color: #fff; }
+  :focus-visible, .pick:has(:focus-visible) { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .note { margin: 0; color: #c4bdaf; font-size: 16px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .sides.one { grid-template-columns: 1fr; }
+  @media (max-width: 1040px) { .sides { grid-template-columns: 1fr; } }
+  .side { border-top: 6px solid var(--c); padding-top: 10px; } .side h3 { margin: 0 0 6px; font-size: 19px; }
+  ul { list-style: none; margin: 0; padding: 0; } li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  li .who { overflow-wrap: anywhere; } li small { color: #c4bdaf; font-size: 15px; display: block; } li .do { display: flex; gap: 6px; } li button { padding: 4px 10px; font-size: 16px; }
+  li.bot { padding: 3px 0; color: #c4bdaf; }
+  code { font: inherit; color: var(--cyan); user-select: all; font-size: 20px; }
+  #shut { max-width: 620px; margin: 15vh auto; padding: 24px; text-align: center; font-size: 22px; }
+  a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<p id="shut" role="status">Mi collego al server…</p>
+<main id="page" hidden>
+  <header>
+    <h1>Controllo partita</h1>
+    <div id="now"><b id="phase" role="status"></b><span id="clock"></span><span id="score"></span></div>
+    <a href="/" target="gioco">Entra in partita da questo PC</a>
+  </header>
+  <div class="col">
+    <form id="setup"><section>
+      <h2>Imposta la partita</h2>
+      <fieldset><legend>Tipo di partita</legend>
+        <label class="pick"><input type="radio" name="mode" value="bubu">Prendi Bubu<small>Blu contro Rossi</small></label>
+        <label class="pick"><input type="radio" name="mode" value="ffa">Tutti contro tutti<small>Ognuno per sé</small></label>
+      </fieldset>
+      <label class="field">Mappa <select name="map"></select></label>
+      <label class="field" id="goalBubu">Bubu da portare a casa per vincere <input name="bubu_limit" type="number" step="1" required></label>
+      <label class="field" id="goalKills">Eliminazioni per vincere <input name="score_limit" type="number" step="1" required></label>
+      <label class="field">Durata massima, in minuti <input name="time_limit" type="number" step="1" required></label>
+      <label class="field">Alla fine ricomincia da sola <input name="auto" type="checkbox"></label>
+      <button class="go" type="submit"></button>
+      <button id="stop" type="button">Ferma e torna al riscaldamento</button>
+      <p class="note" id="hint"></p>
+    </section></form>
+    <section>
+      <h2>Bot</h2>
+      <label class="field"><span>Quanti: <b id="botsN"></b></span> <input id="bots" type="range" min="0" max="15" step="1"></label>
+      <label class="field">Bravura <select id="level"><option value="0">Facile</option><option value="1">Normale</option><option value="2">Cattivo</option></select></label>
+      <p class="note">Cambiano subito, anche a partita in corso. Lasciano il posto a chi entra.</p>
+    </section>
+  </div>
+  <div class="col">
+    <section>
+      <div class="bar"><h2 id="count"></h2><button id="shuffle" type="button">Mescola le squadre</button></div>
+      <div class="sides" id="sides">
+        <div class="side" id="side0" style="--c:#4a9bff"><h3></h3><ul></ul></div>
+        <div class="side" id="side1" style="--c:#ff4a40"><h3></h3><ul></ul></div>
+      </div>
+      <p class="note" id="sideNote">Chi cambia squadra riparte dalla sua nuova base. I bot si spostano da soli per pareggiare.</p>
+    </section>
+    <section>
+      <h2>Fai entrare gli altri</h2>
+      <div id="urls"></div>
+      <p class="note">Aprite questo indirizzo dagli altri PC della stessa rete.</p>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), form = $('setup'), F = form.elements, set = (el, v) => { if (el.textContent !== String(v)) el.textContent = v; };
+const LIMITS = ['bubu_limit', 'score_limit', 'time_limit'], unit = k => k === 'time_limit' ? 60 : 1; // minutes here, seconds in the rules
+let ws, S = null, touched = false, denied = false;
+const send = m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const shut = why => { $('page').hidden = true; $('shut').hidden = false; set($('shut'), why); };
+
+function connect() {
+  ws = new WebSocket(location.origin.replace(/^http/, 'ws'));
+  ws.onopen = () => send({ control: 1 });
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.denied) { denied = true; ws.close(); return shut('Questa pagina funziona solo sul PC che ospita la partita, all\'indirizzo localhost.'); }
+    if (m.maps) {
+      F.map.replaceChildren(...m.maps.map(([id, name]) => new Option(name, id)));
+      for (const k of LIMITS) { F[k].min = m.range[k][0] / unit(k); F[k].max = m.range[k][1] / unit(k); }
+      $('urls').replaceChildren(...m.urls.map(u => { const d = document.createElement('div'), c = document.createElement('code'); c.textContent = u; d.append(c); return d; }));
+      if (!m.urls.length) set($('urls'), 'Questo PC non è collegato a nessuna rete.');
+    }
+    if (m.phase) { S = m; $('shut').hidden = true; $('page').hidden = false; show(); }
+  };
+  ws.onclose = () => { if (!denied) { shut('Server spento o non raggiungibile. Avvialo con avvia.bat: la pagina si ricollega da sola.'); setTimeout(connect, 2000); } };
+}
+
+// ---- What the server says ----
+function show() {
+  const team = S.mode === 'bubu', people = S.players.filter(p => !p.bot).length;
+  set($('phase'), { wait: 'Riscaldamento', play: 'Partita in corso', end: 'Risultati' }[S.phase]);
+  set($('clock'), S.phase === 'wait' ? '' : `${Math.floor(S.left / 60)}:${String(S.left % 60).padStart(2, '0')}`);
+  set($('score'), S.phase === 'wait' ? '' : team ? `Blu ${S.score[0]} · Rossi ${S.score[1]} (si vince a ${S.goal.bubu_limit})` : `Si vince a ${S.goal.score_limit} eliminazioni`);
+  if (!touched) { F.mode.value = S.mode; F.map.value = S.map; for (const k of LIMITS) F[k].value = Math.round(S.goal[k] / unit(k)); F.auto.checked = S.auto; }
+  goals();
+  const go = form.querySelector('.go'); if (!go.armed) set(go, { wait: 'Avvia partita', play: 'Ricomincia con queste impostazioni', end: 'Avvia subito la prossima' }[S.phase]);
+  $('stop').hidden = S.phase === 'wait';
+  set($('hint'), S.phase === 'wait' ? 'Chi è già entrato si allena: punti e tempo partono con Avvia.' : touched ? 'Hai cambiato qualcosa: vale quando fai ricominciare la partita.' : '');
+  if (document.activeElement !== $('bots')) { $('bots').value = S.bots; set($('botsN'), S.bots); } if (document.activeElement !== $('level')) $('level').value = S.level;
+  set($('count'), `Giocatori: ${people} su 16`); $('shuffle').hidden = $('sideNote').hidden = $('side1').hidden = !team; $('shuffle').disabled = people < 2 || S.phase === 'end'; $('sides').classList.toggle('one', !team);
+  const seen = new Set();
+  for (const p of [...S.players].sort((a, b) => a.bot - b.bot || a.id - b.id)) { seen.add(p.id); row(p, team); }
+  for (const [id, li] of rows) if (!seen.has(id)) { li.remove(); rows.delete(id); }
+  for (const t of [0, 1]) { const l = S.players.filter(p => !team || p.team === t), n = l.filter(p => !p.bot).length, b = l.length - n; const h = $('side' + t).firstElementChild; h.className = team ? 't' + t : ''; set(h, `${team ? ['Blu', 'Rossi'][t] : 'In gara'}: ${n} ${n === 1 ? 'persona' : 'persone'}${b ? `, ${b} bot` : ''}`); }
+}
+const rows = new Map(); // rows stay the same elements, so a click is never lost to a refresh
+function row(p, team) {
+  let li = rows.get(p.id);
+  if (!li) {
+    li = document.createElement('li'); if (p.bot) li.className = 'bot';
+    const who = document.createElement('div'); who.className = 'who'; who.append(document.createElement('span'), document.createElement('small')); li.append(who);
+    if (!p.bot) {
+      const box = document.createElement('div'), move = document.createElement('button'), kick = document.createElement('button'); box.className = 'do'; move.type = kick.type = 'button';
+      move.onclick = () => send({ move: p.id }); kick.textContent = 'Togli'; kick.setAttribute('aria-label', `Togli ${p.name} dalla partita`); sure(kick, 'Sicuro?', () => send({ kick: p.id })); box.append(move, kick); li.append(box); li.move = move;
+    }
+    rows.set(p.id, li);
+  }
+  const [name, stat] = li.firstElementChild.children; set(name, p.name + (p.bot ? ' (bot)' : p.here ? ' (questo PC)' : '')); set(stat, p.bot ? '' : `${team ? `Bubu ${p.points} · ` : ''}Eliminati ${p.kills} · Cadute ${p.deaths}`);
+  if (li.move) { li.move.hidden = !team; const to = ['Blu', 'Rossi'][1 - p.team]; set(li.move, `Sposta nei ${to}`); li.move.disabled = S.phase === 'end' || S.players.filter(q => !q.bot && q.team === 1 - p.team).length >= 8; }
+  const ul = $('side' + (team ? p.team : 0)).lastElementChild; if (li.parentNode !== ul) { const next = [...ul.children].find(o => p.bot ? false : o.className === 'bot'); ul.insertBefore(li, next || null); }
+}
+function goals() { const team = F.mode.value === 'bubu'; $('goalBubu').hidden = !team; $('goalKills').hidden = team; F.bubu_limit.disabled = !team; F.score_limit.disabled = team; }
+
+// ---- What the host does ----
+function sure(b, ask, f, when = () => true) { // things that spoil a match need a second press
+  b.addEventListener('click', e => {
+    if (b.armed || !when()) { clearTimeout(b.timer); if (b.armed) { b.textContent = b.armed; b.armed = null; b.classList.remove('sure'); } return f && f(); }
+    e.preventDefault(); b.armed = b.textContent; b.textContent = ask; b.classList.add('sure');
+    b.timer = setTimeout(() => { b.textContent = b.armed; b.armed = null; b.classList.remove('sure'); }, 3000);
+  });
+}
+form.addEventListener('input', () => { touched = true; goals(); });
+sure(form.querySelector('.go'), 'Sicuro? La partita in corso si azzera', null, () => S.phase === 'play');
+form.addEventListener('submit', e => {
+  e.preventDefault(); const o = { mode: F.mode.value, map: F.map.value, auto: F.auto.checked };
+  for (const k of LIMITS) if (!F[k].disabled) o[k] = +F[k].value * unit(k);
+  touched = false; send({ start: o });
+});
+sure($('stop'), 'Sicuro? La partita in corso si azzera', () => send({ stop: 1 }));
+$('shuffle').onclick = () => send({ shuffle: 1 });
+$('bots').oninput = () => set($('botsN'), $('bots').value);
+$('bots').onchange = $('level').onchange = () => send({ bots: [+$('bots').value, +$('level').value] });
+connect();
+</script>
+</body>
+</html>

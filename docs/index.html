@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION: the download page, served by GitHub Pages -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santo Stefano Violento: scarica il gioco</title>
+<meta name="description" content="Sparatutto in rete locale per 16 giocatori, dal browser. Scarica lo zip per Windows: non si installa nulla.">
+<meta name="theme-color" content="#11131a">
+<style>
+  :root { --amber: #ffb14a; --cyan: #6fefff; --mag: #ff6aa8; --ink: #11131a; --line: #3a3f4c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: #f2ead9; font: 19px/1.5 Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif; }
+  main > section, footer { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 72px 0; }
+  header { min-height: min(100svh, 860px); display: flex; align-items: flex-end; background: linear-gradient(0deg, #11131a 4%, rgba(17,19,26,.55) 55%, rgba(17,19,26,.1)), url(img/hero.jpg) center 45% / cover; }
+  header > div { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 40px 0 56px; }
+  h1 { margin: 0; font-size: clamp(46px, 9vw, 116px); line-height: .9; text-transform: uppercase; color: var(--amber); text-shadow: 0 3px 16px #000a; } h1 b { display: block; color: var(--mag); }
+  header p { max-width: 34em; margin: 20px 0 26px; font-size: 22px; text-shadow: 0 1px 6px #000; }
+  h2 { margin: 0 0 26px; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.05; color: var(--amber); text-wrap: balance; }
+  .get { display: inline-block; padding: 16px 30px; background: var(--amber); color: #1b1206; font-size: 23px; font-weight: bold; text-decoration: none; transition: background .15s, transform .1s; } .get:hover { background: #ffc877; } .get:active { transform: translateY(2px); }
+  small { display: block; margin-top: 12px; font-size: 17px; color: #dcd4c4; }
+  a { color: var(--cyan); } :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+  ol { margin: 0; padding-left: 1.3em; max-width: 42em; } li { margin-bottom: 14px; padding-left: 6px; } li::marker { color: var(--mag); font-weight: bold; }
+  .maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; } .maps h3 { margin: 10px 0 0; font-size: 23px; } .maps p { margin: 0; color: #cfc8b9; font-size: 18px; }
+  img { display: block; width: 100%; height: auto; } .maps img { aspect-ratio: 16 / 10; object-fit: cover; }
+  .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; } .two p { margin: 0 0 14px; }
+  footer { padding: 28px 0 44px; border-top: 1px solid var(--line); font-size: 17px; color: #cfc8b9; }
+  @media (max-width: 800px) { main > section { padding: 48px 0; } .two { grid-template-columns: 1fr; gap: 26px; } .maps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .maps { grid-template-columns: 1fr; } .get { display: block; text-align: center; } }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Santo Stefano <b>Violento</b></h1>
+  <p>Uno sparatutto da giocare in rete locale, fino a 16 persone. Rapisci il Bubu avversario, caricalo in groppa e riportalo alla tua base.</p>
+  <a class="get" href="SantoStefanoViolento.zip" download>Scarica lo zip</a>
+  <small>Per Windows a 64 bit, circa 39 MB. Gratis, non si installa nulla.</small>
+</div></header>
+<main>
+  <section>
+    <h2>Come si avvia</h2>
+    <ol>
+      <li>Fai clic destro sullo zip e scegli <b>Estrai tutto</b>. Dentro lo zip il gioco non parte.</li>
+      <li>Apri la cartella estratta e fai doppio clic su <b>avvia.bat</b>. Il file non è firmato, quindi Windows può chiederti conferma.</li>
+      <li>Se Windows chiede il permesso per la rete, consenti le <b>reti private</b>.</li>
+      <li>Si apre la pagina di controllo: scegli mappa e squadre, poi manda agli altri l'indirizzo che trovi lì. A loro basta Chrome o Edge.</li>
+    </ol>
+    <p>Sei da solo? Apri <b>index.html</b> nella cartella estratta e gioca contro i bot.</p>
+  </section>
+  <section>
+    <h2>Sei mappe</h2>
+    <div class="maps">
+      <div><img src="img/fabbrica.jpg" alt="La sala presse della fabbrica" loading="lazy"><h3>Reparto Resi</h3><p>Una fabbrica di regali a due piani</p></div>
+      <div><img src="img/citta.jpg" alt="Il centro storico di notte" loading="lazy"><h3>Città</h3><p>Portici e un canale ghiacciato</p></div>
+      <div><img src="img/centro.jpg" alt="L'interno del centro commerciale" loading="lazy"><h3>Centro commerciale</h3><p>Negozi e una parete da arrampicata</p></div>
+      <div><img src="img/scuola.jpg" alt="Un ambiente della scuola" loading="lazy"><h3>Scuola</h3><p>Aule, mensa e palestra</p></div>
+      <div><img src="img/jesolo.jpg" alt="La spiaggia al tramonto con ombrelloni e faro" loading="lazy"><h3>Spiaggia di Jesolo</h3><p>Un'arena aperta attorno al pontile</p></div>
+      <div><img src="img/cansiglio.jpg" alt="La radura innevata con lo stagno ghiacciato" loading="lazy"><h3>Boschi del Cansiglio</h3><p>Neve, faggi e uno stagno ghiacciato</p></div>
+    </div>
+  </section>
+  <section class="two">
+    <div>
+      <h2>Partite come volete voi</h2>
+      <p>A squadre con Bubu, oppure tutti contro tutti. Chi ospita decide mappa, punteggio e durata, e può spostare i giocatori da una squadra all'altra.</p>
+      <p>Se siete in pochi, aggiungete i bot. Ognuno sceglie volto, cappello, vestito e pelle del proprio operaio.</p>
+    </div>
+    <img src="img/partita.jpg" alt="Una partita nella fabbrica: un compagno porta Bubu Blu in groppa" loading="lazy">
+  </section>
+</main>
+<footer>Il codice è <a href="https://github.com/TheRealTheRealMjk/SantoStefano">su GitHub</a>. Lo zip contiene <a href="https://nodejs.org">Node.js</a> e <a href="https://threejs.org">three.js</a>, entrambi con licenza MIT.</footer>
+</body>
+</html>

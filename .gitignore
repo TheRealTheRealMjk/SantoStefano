@@ -1,0 +1,3 @@
+# il gioco usa node.exe, incluso solo nello zip
+node.exe
+dist/
