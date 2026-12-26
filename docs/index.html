@@ -21,11 +21,12 @@
   small { display: block; margin-top: 12px; font-size: 17px; color: #dcd4c4; }
   a { color: var(--cyan); } :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   ol { margin: 0; padding-left: 1.3em; max-width: 42em; } li { margin-bottom: 14px; padding-left: 6px; } li::marker { color: var(--mag); font-weight: bold; }
+  h3 { margin: 0 0 14px; font-size: 27px; } .lead { max-width: 38em; margin: 0 0 32px; font-size: 22px; } .roles { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; margin-bottom: 24px; }
   .maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; } .maps h3 { margin: 10px 0 0; font-size: 23px; } .maps p { margin: 0; color: #cfc8b9; font-size: 18px; }
   img { display: block; width: 100%; height: auto; } .maps img { aspect-ratio: 16 / 10; object-fit: cover; }
   .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; } .two p { margin: 0 0 14px; }
   footer { padding: 28px 0 44px; border-top: 1px solid var(--line); font-size: 17px; color: #cfc8b9; }
-  @media (max-width: 800px) { main > section { padding: 48px 0; } .two { grid-template-columns: 1fr; gap: 26px; } .maps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { main > section { padding: 48px 0; } .two, .roles { grid-template-columns: 1fr; gap: 26px; } .maps { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .maps { grid-template-columns: 1fr; } .get { display: block; text-align: center; } }
 </style>
 </head>
@@ -34,18 +35,33 @@
   <h1>Santo Stefano <b>Violento</b></h1>
   <p>Uno sparatutto da giocare in rete locale, fino a 16 persone. Rapisci il Bubu avversario, caricalo in groppa e riportalo alla tua base.</p>
   <a class="get" href="SantoStefanoViolento.zip" download>Scarica lo zip</a>
-  <small>Per Windows a 64 bit, circa 39 MB. Gratis, non si installa nulla.</small>
+  <small><b>Lo scarica una persona sola</b>, quella che ospita la partita. Gli altri entrano dal browser.<br>Per Windows a 64 bit, circa 39 MB. Gratis, non si installa nulla.</small>
 </div></header>
 <main>
   <section>
-    <h2>Come si avvia</h2>
-    <ol>
-      <li>Fai clic destro sullo zip e scegli <b>Estrai tutto</b>. Dentro lo zip il gioco non parte.</li>
-      <li>Apri la cartella estratta e fai doppio clic su <b>avvia.bat</b>. Il file non è firmato, quindi Windows può chiederti conferma.</li>
-      <li>Se Windows chiede il permesso per la rete, consenti le <b>reti private</b>.</li>
-      <li>Si apre la pagina di controllo: scegli mappa e squadre, poi manda agli altri l'indirizzo che trovi lì. A loro basta Chrome o Edge.</li>
-    </ol>
-    <p>Sei da solo? Apri <b>index.html</b> nella cartella estratta e gioca contro i bot.</p>
+    <h2>Basta un solo download</h2>
+    <p class="lead">Un PC ospita la partita e fa da server: solo lì serve lo zip. Tutti gli altri si collegano a quel PC con il browser, sulla stessa rete.</p>
+    <div class="roles">
+      <div>
+        <h3>Chi ospita</h3>
+        <ol>
+          <li>Scarica lo zip, fai clic destro e scegli <b>Estrai tutto</b>. Dentro lo zip il gioco non parte.</li>
+          <li>Apri la cartella estratta e fai doppio clic su <b>avvia.bat</b>. Il file non è firmato, quindi Windows può chiederti conferma.</li>
+          <li>Se Windows chiede il permesso per la rete, consenti le <b>reti private</b>.</li>
+          <li>Nella pagina di controllo che si apre scegli mappa e squadre, poi manda agli altri l'indirizzo che trovi lì.</li>
+          <li>Lascia aperta la finestra nera: se la chiudi, la partita finisce per tutti. Puoi giocare anche tu da questo PC.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Tutti gli altri</h3>
+        <ol>
+          <li><b>Non scaricate nulla.</b></li>
+          <li>Collegatevi alla stessa rete di chi ospita.</li>
+          <li>Aprite con Chrome o Edge l'indirizzo che vi ha mandato, scrivete un nome e premete <b>Entra in LAN</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <p>Vuoi allenarti da solo contro i bot? In quel caso scarica lo zip sul tuo PC e apri <b>index.html</b> nella cartella estratta.</p>
   </section>
   <section>
     <h2>Sei mappe</h2>
